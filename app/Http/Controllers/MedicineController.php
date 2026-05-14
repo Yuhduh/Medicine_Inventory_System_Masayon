@@ -54,7 +54,7 @@ class MedicineController extends Controller
      */
     public function edit(medicine $medicine)
     {
-        $medicine = medicine::findorFail($medicine->id);
+        $medicine = medicine::findOrFail($medicine->id);
         return view('medicine-edit', compact('medicine'));
     }
 
@@ -63,7 +63,7 @@ class MedicineController extends Controller
      */
     public function update(Request $request, medicine $medicine)
     {
-        $medicine = medicine::findorFail($medicine->id)->update([
+        $medicine = medicine::findOrFail($medicine->id)->update([
             'medicine_name'=>request('medicine_name'),
             'generic_name'=>request('generic_name'),
             'category'=>request('category'),
@@ -80,7 +80,7 @@ class MedicineController extends Controller
      */
     public function destroy(medicine $medicine)
     {
-        $medicine = medicine::findorFail($medicine->id)->delete();
+        $medicine = medicine::findOrFail($medicine->id)->delete();
         return redirect('medicine');
     }
 }

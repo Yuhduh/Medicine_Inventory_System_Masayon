@@ -22,6 +22,12 @@
                         {{ __('Medicine') }}
                     </x-nav-link>
                 </div>
+
+                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                    <x-nav-link :href="route('export')" :active="request()->routeIs('export')">
+                        {{ __('Export') }}
+                    </x-nav-link>
+                </div>
             </div>
 
             <!-- Settings Dropdown -->
@@ -81,6 +87,12 @@
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('medicine.index')" :active="request()->routeIs('medicine.index')">
                 {{ __('Medicine Management') }}
+            </x-responsive-nav-link>
+        </div>
+
+        <div class="pt-2 pb-3 space-y-1">
+            <x-responsive-nav-link :href="route('export')" :active="request()->routeIs('export')">
+                {{ __('Export') }}
             </x-responsive-nav-link>
         </div>
 
