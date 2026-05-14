@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\medicine;
 use Illuminate\Http\Request;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class MedicineController extends Controller
 {
@@ -54,7 +55,7 @@ class MedicineController extends Controller
      */
     public function edit(medicine $medicine)
     {
-        $medicine = medicine::findOrFail($medicine->id);
+        $medicine = medicine::findorFail($medicine->id);
         return view('medicine-edit', compact('medicine'));
     }
 
@@ -63,7 +64,7 @@ class MedicineController extends Controller
      */
     public function update(Request $request, medicine $medicine)
     {
-        $medicine = medicine::findOrFail($medicine->id)->update([
+        $medicine = medicine::findorFail($medicine->id)->update([
             'medicine_name'=>request('medicine_name'),
             'generic_name'=>request('generic_name'),
             'category'=>request('category'),
@@ -80,7 +81,50 @@ class MedicineController extends Controller
      */
     public function destroy(medicine $medicine)
     {
-        $medicine = medicine::findOrFail($medicine->id)->delete();
+        $medicine = medicine::findorFail($medicine->id)->delete();
         return redirect('medicine');
+    }
+
+    /**
+     * Show export page with status filter.
+     */
+    public function export(Request $request)
+    {
+        $status = $request->query('status');
+        $query = medicine::query();
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        $medicine = $query->get();
+        return view('medicine-export', compact('medicine', 'status'));
+    }
+
+    /**
+     * Download medicine data as Excel file.
+     */
+    public function download(Request $request)
+    {
+        $status = $request->query('status');
+        $query = medicine::query();
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        $medicines = $query->get()->map(function ($item) {
+            return [
+                'Medicine Name' => $item->medicine_name,
+                'Generic Name' => $item->generic_name,
+                'Category' => $item->category,
+                'Quantity' => $item->quantity,
+                'Expiration Date' => $item->expiration_date,
+                'Price' => $item->price,
+                'Status' => $item->status,
+            ];
+        });
+
+        return (new FastExcel($medicines))->download('medicines-export.xlsx');
     }
 }

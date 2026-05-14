@@ -3,8 +3,7 @@
 use App\Http\Controllers\MedicineController;
 use App\Http\Controllers\ProfileController;
 use App\Models\medicine;
-use App\Exports\MedicineExport;
-use Maatwebsite\Excel\Facades\Excel;
+use Rap2hpoutre\FastExcel\FastExcel;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -31,8 +30,15 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::resource('medicine', MedicineController::class);
+    
     Route::get('/medicine-export', function () {
-        return Excel::download(new MedicineExport, 'medicines.xlsx');
+    $filter = request('filter', '');
+    if ($filter) {
+            $medicines = medicine::where('status', $filter)->get();
+        } else {
+            $medicines = medicine::all();
+        }
+    return (new FastExcel($medicines))->download('medicine.xlsx');
     })->name('medicine.export');
-});
+}); 
 require __DIR__.'/auth.php';
