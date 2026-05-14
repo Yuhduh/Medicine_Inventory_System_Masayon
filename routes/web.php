@@ -16,8 +16,11 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::get('/export', function () {
-    $medicines = medicine::all();
-    return view('medicine-export', compact('medicines'));
+    $filter = request('filter', '');
+    $medicines = $filter 
+        ? medicine::where('status', $filter)->get() 
+        : medicine::all();
+    return view('medicine-export', compact('medicines', 'filter'));
 })->middleware(['auth', 'verified'])->name('export');
 
 Route::middleware('auth')->group(function () {
